@@ -29,7 +29,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
     $memberId      = trim($_POST['MemberID'] ?? '');
     $planId        = trim($_POST['PlanID'] ?? '');
     $paymentMethod = trim($_POST['PaymentMethod'] ?? 'Cash');
-    $staffId       = $_SESSION['staff_id'] ?? 'STF101';
+
+    // Verify logged-in StaffID exists in gym_staff (e.g., AD-001, MGR-001)
+    $sessionStaffId = trim((string)($_SESSION['staff_id'] ?? ''));
+    $stmtStaff = $pdo->prepare("SELECT StaffID FROM gym_staff WHERE StaffID = ? LIMIT 1");
+    $stmtStaff->execute([$sessionStaffId]);
+    $staffId = $stmtStaff->fetchColumn();
+
+    if (!$staffId) {
+        $staffId = $pdo->query("
+            SELECT StaffID FROM gym_staff
+            WHERE StaffType IN ('Admin', 'Manager')
+            ORDER BY StaffID ASC LIMIT 1
+        ")->fetchColumn();
+    }
 
     $allowedMethods = ['Cash', 'GCash', 'Maya', 'Credit Card', 'Debit Card'];
     if (!in_array($paymentMethod, $allowedMethods, true)) {
@@ -37,6 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
     }
 
     try {
+        if (!$staffId) {
+            throw new Exception("No valid Admin/Manager StaffID found in gym_staff.");
+        }
+
         // Fetch plan price & duration
         $stmtPlan = $pdo->prepare("SELECT PlanName, DurationDays, Price FROM membership_plan WHERE PlanID = ?");
         $stmtPlan->execute([$planId]);
@@ -46,15 +63,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
             throw new Exception("Selected membership plan does not exist.");
         }
 
+        // Generate next SubscriptionID (e.g., SUB1016)
+        $maxSub = $pdo->query("
+            SELECT MAX(CAST(SUBSTRING(SubscriptionID, 4) AS UNSIGNED))
+            FROM subscription
+            WHERE SubscriptionID REGEXP '^SUB[0-9]+$'
+        ")->fetchColumn();
+        $newSubId = 'SUB' . (((int)$maxSub ?: 1000) + 1);
+
+        $startDate = date('Y-m-d');
+        $endDate   = date('Y-m-d', strtotime('+' . (int)$plan['DurationDays'] . ' days'));
+
+        // Insert new subscription record first (Status starts Inactive, then sp_ProcessMemberPayment sets it to Active)
+        $stmtSub = $pdo->prepare("
+            INSERT INTO subscription (SubscriptionID, MemberID, PlanID, StartDate, EndDate, Status)
+            VALUES (?, ?, ?, ?, ?, 'Inactive')
+        ");
+        $stmtSub->execute([$newSubId, $memberId, $planId, $startDate, $endDate]);
+
         // Generate unique ReferenceNumber
         $refNum = 'REF-' . date('YmdHis') . '-' . rand(100, 999);
 
-        // Call stored procedure sp_ProcessMemberPayment
+        // Call stored procedure sp_ProcessMemberPayment(p_MemberID, p_StaffID, p_SubscriptionID, p_Amount, p_PaymentMethod, p_ReferenceNumber)
         $stmtCall = $pdo->prepare("CALL sp_ProcessMemberPayment(?, ?, ?, ?, ?, ?)");
         $stmtCall->execute([
             $memberId,
-            $planId,
             $staffId,
+            $newSubId,
             $plan['Price'],
             $paymentMethod,
             $refNum
