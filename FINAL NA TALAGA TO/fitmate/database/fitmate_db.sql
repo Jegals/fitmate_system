@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 29, 2026 at 02:44 AM
+-- Generation Time: Nov 29, 2026 at 09:36 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.3.36
 
@@ -88,7 +88,8 @@ INSERT INTO `application` (`ApplicationID`, `MemberID`, `ProgramID`, `Applicatio
 ('APP318', 'MEM101', 'PRG203', '2026-11-26', 'Rejected'),
 ('APP319', 'MEM101', 'PRG202', '2026-11-26', 'Cancelled'),
 ('APP320', 'MEM116', 'PRG204', '2026-11-27', 'Pending'),
-('APP321', 'MEM119', 'PRG208', '2026-11-27', 'Pending');
+('APP321', 'MEM119', 'PRG208', '2026-11-27', 'Pending'),
+('APP322', 'MEM121', 'PRG202', '2026-11-29', 'Pending');
 
 -- --------------------------------------------------------
 
@@ -137,7 +138,9 @@ INSERT INTO `attendance` (`AttendanceID`, `MemberID`, `Date`, `TimeIn`, `TimeOut
 ('ATT8025', 'MEM104', '2026-11-26', '13:15:11', '06:39:49'),
 ('ATT8026', 'MEM101', '2026-11-27', '06:40:06', '09:44:25'),
 ('ATT8027', 'MEM102', '2026-11-27', '06:40:11', '09:44:24'),
-('ATT8028', 'MEM103', '2026-11-27', '06:40:19', '09:44:23');
+('ATT8028', 'MEM103', '2026-11-27', '06:40:19', '09:44:23'),
+('ATT8029', 'MEM121', '2026-11-29', '15:45:32', '15:45:37'),
+('ATT8030', 'MEM121', '2026-11-29', '15:47:08', '15:47:28');
 
 -- --------------------------------------------------------
 
@@ -178,7 +181,8 @@ INSERT INTO `emergency_contact` (`ContactID`, `MemberID`, `ContactName`, `Relati
 ('EMG417', 'MEM117', 'Yoo Junghyuk', 'ex', '09235371523'),
 ('EMG418', 'MEM118', 'Nic Carcueba', 'Father', '09301214561'),
 ('EMG419', 'MEM119', 'Trisha Mae Colina', 'Defying Friend', '09488895618'),
-('EMG420', 'MEM120', 'Elen Jean Lolo', 'Defying Friend', '09365736375');
+('EMG420', 'MEM120', 'Elen Jean Lolo', 'Defying Friend', '09365736375'),
+('EMG421', 'MEM121', 'Marie Rose Galido', 'Mother', '09488895618');
 
 -- --------------------------------------------------------
 
@@ -201,11 +205,12 @@ CREATE TABLE `equipment` (
 --
 
 INSERT INTO `equipment` (`EquipmentID`, `StaffID`, `EquipmentName`, `EquipmentStatus`, `PurchaseDate`, `Vendor`) VALUES
-('EQ101', 'MNT-003', 'Treadmill Pro 5000', 'Under Maintenance', '2025-01-15', 'FitTech Supplies'),
-('EQ102', 'MNT-003', 'Olympic Bench Press', 'Operational', '2024-06-10', 'Iron Grip Co.'),
+('EQ101', 'MNT-002', 'Treadmill Pro 5000', 'Operational', '2025-01-15', 'FitTech Supplies'),
+('EQ102', 'MNT-004', 'Olympic Bench Press', 'Operational', '2024-06-10', 'Iron Grip Co.'),
 ('EQ103', 'MNT-004', 'Rowing Machine X', 'Under Maintenance', '2025-08-20', 'FitTech Supplies'),
 ('EQ104', 'MNT-004', 'Cable Crossover Maachine', 'Operational', '2024-11-01', 'HeavyDuty Gym'),
-('EQ105', 'MNT-003', 'Reformer Pilates Bed', 'Operational', '2025-05-12', 'CoreBalance Studio');
+('EQ105', 'MNT-003', 'Reformer Pilates Bed', 'Operational', '2025-05-12', 'CoreBalance Studio'),
+('EQ106', 'MNT-005', 'Elliptical Cross Trainer X3', 'Under Maintenance', '2026-11-29', 'FitTech Supplies');
 
 -- --------------------------------------------------------
 
@@ -247,7 +252,8 @@ INSERT INTO `gym_member` (`MemberID`, `FirstName`, `LastName`, `DateOfBirth`, `P
 ('MEM117', 'Kim', 'Dokja', '2026-03-07', '09502842316', 0),
 ('MEM118', 'Keith Nico', 'Carcueba', '2005-11-11', '0912145619', 0),
 ('MEM119', 'Miko', 'Ocfemia', '2006-03-07', '09121314561', 0),
-('MEM120', 'Althea Stephanie', 'Pura', '2005-12-17', '09942990139', 0);
+('MEM120', 'Althea Stephanie', 'Pura', '2005-12-17', '09942990139', 0),
+('MEM121', 'Jester', 'Galido', '2006-12-27', '09301214561', 0);
 
 --
 -- Triggers `gym_member`
@@ -288,15 +294,20 @@ INSERT INTO `gym_staff` (`StaffID`, `FirstName`, `LastName`, `DateOfBirth`, `Sta
 ('AD-003', 'Mix', 'Koi', '2000-01-01', 'Admin'),
 ('AD-004', 'Elen', 'Lolo', '2000-01-01', 'Admin'),
 ('MGR-001', 'Aldwin Jude', 'Lunas', '2004-04-06', 'Manager'),
+('MNT-001', 'Vernon', 'Chwe', '1998-02-18', 'Maintenance'),
+('MNT-002', 'Joshua', 'Hong', '1995-12-30', 'Maintenance'),
 ('MNT-003', 'Yugyeom', 'Kim', '1997-11-17', 'Maintenance'),
 ('MNT-004', 'Markli', 'Tuan', '1993-09-04', 'Maintenance'),
 ('MNT-005', 'Aldwin', 'Lunas', '2026-11-27', 'Maintenance'),
+('MNT-006', 'Ella', 'Archangel', '2005-11-29', 'Maintenance'),
 ('TRN-001', 'Sungjin', 'Park', '1993-01-16', 'Trainer'),
 ('TRN-002', 'Young K', 'Kang', '1993-12-19', 'Trainer'),
+('TRN-003', 'Minho', 'Lee', '1998-10-25', 'Trainer'),
+('TRN-004', 'Chan', 'Bang', '1997-10-03', 'Trainer'),
 ('TRN-005', 'Wonpil', 'Kim', '1994-04-28', 'Trainer'),
 ('TRN-006', 'BamBam', 'Kunpimook', '1997-05-02', 'Trainer'),
 ('TRN-007', 'Jackson', 'Wang', '1994-03-28', 'Trainer'),
-('TRN-008', 'Kyle', 'Echari', '2026-11-05', 'Maintenance'),
+('TRN-008', 'Jihyo', 'Park', '1997-02-01', 'Trainer'),
 ('TRN-009', 'Jasmine Joy', 'Yu', '2005-11-21', 'Trainer'),
 ('TRN-010', 'Kadita', 'Sea', '2005-12-12', 'Trainer'),
 ('TRN-011', 'Miya', 'Moon', '2000-11-11', 'Trainer');
@@ -370,7 +381,30 @@ INSERT INTO `login_history` (`LoginID`, `StaffID`, `LoginDate`, `LoginTime`) VAL
 (50, 'MGR-001', '2026-11-29', '08:32:48'),
 (51, 'AD-004', '2026-11-29', '09:05:50'),
 (52, 'AD-004', '2026-11-29', '09:10:39'),
-(53, 'MGR-001', '2026-11-29', '09:10:51');
+(53, 'MGR-001', '2026-11-29', '09:10:51'),
+(54, 'MGR-001', '2026-11-29', '09:54:46'),
+(55, 'MGR-001', '2026-11-29', '09:55:11'),
+(56, 'MGR-001', '2026-11-29', '09:58:17'),
+(57, 'MGR-001', '2026-11-29', '10:12:46'),
+(58, 'AD-001', '2026-11-29', '12:06:09'),
+(59, 'AD-001', '2026-11-29', '12:06:53'),
+(60, 'MGR-001', '2026-11-29', '12:11:57'),
+(61, 'AD-001', '2026-11-29', '12:12:13'),
+(62, 'AD-001', '2026-11-29', '12:17:22'),
+(63, 'AD-001', '2026-11-29', '12:55:24'),
+(64, 'AD-001', '2026-11-29', '12:55:42'),
+(65, 'MGR-001', '2026-11-29', '12:55:49'),
+(66, 'AD-001', '2026-11-29', '13:03:54'),
+(67, 'MGR-001', '2026-11-29', '13:04:07'),
+(68, 'AD-001', '2026-11-29', '13:11:17'),
+(69, 'MGR-001', '2026-11-29', '13:13:29'),
+(70, 'MGR-001', '2026-11-29', '13:20:30'),
+(71, 'AD-001', '2026-11-29', '13:22:54'),
+(72, 'MGR-001', '2026-11-29', '13:23:03'),
+(73, 'MGR-001', '2026-11-29', '13:31:28'),
+(74, 'AD-001', '2026-11-29', '13:32:18'),
+(75, 'AD-001', '2026-11-29', '15:43:06'),
+(76, 'AD-001', '2026-11-29', '16:31:05');
 
 -- --------------------------------------------------------
 
@@ -390,10 +424,12 @@ CREATE TABLE `maintenance` (
 --
 
 INSERT INTO `maintenance` (`StaffID`, `WorkSchedule`, `AssignedTask`) VALUES
+('MNT-001', 'Monday, Thursday', 'Electrical & Motor Diagnostics'),
+('MNT-002', 'Wednesday, Saturday', 'Rack Bolting & Upholstery Repair'),
 ('MNT-003', 'Monday, Tuesday, Wednesday', 'Belt lubrication, bench upholstery & spring calibration; Treadmill motor diagnostics & safety key check'),
 ('MNT-004', 'Thursday, Friday, Saturday', 'Drive chain replacement & cable tension inspection'),
 ('MNT-005', 'Monday', 'Bench Press check'),
-('TRN-008', 'Monday, Tuesday', 'Checking Dumbells');
+('MNT-006', 'Monday, Tuesday', 'Checking Treadmill');
 
 -- --------------------------------------------------------
 
@@ -417,10 +453,13 @@ CREATE TABLE `maintenance_log` (
 --
 
 INSERT INTO `maintenance_log` (`LogID`, `EquipmentID`, `StaffID`, `IssueDescription`, `DateReported`, `DateRepaired`, `RepairStatus`) VALUES
-('MLOG001', 'EQ101', 'MNT-003', 'Treadmill Pro 5000 belt alignment and motor lubrication', '2026-11-27', NULL, 'Pending'),
+('MLOG001', 'EQ101', 'MNT-003', 'Treadmill Pro 5000 belt alignment and motor lubrication', '2026-11-27', '2026-11-29', 'Repaired'),
 ('MLOG002', 'EQ102', 'MNT-003', 'Olympic Bench Press frame weld inspection and padding replacement', '2026-11-22', '2026-11-27', 'Repaired'),
 ('MLOG003', 'EQ103', 'MNT-004', 'Rowing Machine X chain tension calibration and seat roller check', '2026-11-25', NULL, 'Pending'),
-('MLOG004', 'EQ102', 'MNT-003', 'Nasira ang dumbell', '2026-11-27', '2026-11-27', 'Repaired');
+('MLOG004', 'EQ102', 'MNT-003', 'Nasira ang dumbell', '2026-11-27', '2026-11-27', 'Repaired'),
+('MLOG005', 'EQ106', 'MNT-005', 'Treadmill Pro 5000 belt alignment and motor lubrication', '2026-11-29', NULL, 'Pending'),
+('MLOG007', 'EQ101', 'MNT-005', 'Nasira', '2026-11-29', '2026-11-29', 'Repaired'),
+('MLOG008', 'EQ101', 'MNT-002', 'Treadmill Pro 5000 belt alignment and motor lubrication', '2026-11-29', '2026-11-29', 'Repaired');
 
 -- --------------------------------------------------------
 
@@ -492,7 +531,9 @@ INSERT INTO `payment` (`PaymentID`, `MemberID`, `StaffID`, `SubscriptionID`, `Am
 (5019, 'MEM109', 'AD-003', 'SUB1009', 1500.00, '2026-11-26', '06:18:14', 'Cash', 'REF-20261126-4824'),
 (5020, 'MEM118', 'AD-004', 'SUB1018', 500.00, '2026-11-27', '06:22:52', 'Cash', 'REF-20261127062252-631'),
 (5021, 'MEM119', 'AD-004', 'SUB1019', 150.00, '2026-11-27', '16:26:43', 'Cash', 'REF-20261127162643-923'),
-(5022, 'MEM120', 'AD-004', 'SUB1020', 150.00, '2026-11-27', '16:42:41', 'Cash', 'REF-20261127164241-770');
+(5022, 'MEM120', 'AD-004', 'SUB1020', 150.00, '2026-11-27', '16:42:41', 'Cash', 'REF-20261127164241-770'),
+(5023, 'MEM121', 'AD-001', 'SUB1021', 150.00, '2026-11-29', '15:44:38', 'Cash', 'REF-20261129154437-551'),
+(5024, 'MEM120', 'AD-001', 'SUB1022', 150.00, '2026-11-29', '16:08:49', 'Cash', 'REF-20261129160849-893');
 
 -- --------------------------------------------------------
 
@@ -521,7 +562,8 @@ INSERT INTO `program` (`ProgramID`, `StaffID`, `ProgramName`, `Schedule`) VALUES
 ('PRG206', 'TRN-005', 'Athletic Boxing & Cardio', 'Sat 11:00 AM'),
 ('PRG207', 'TRN-001', 'Funtional Kettlebell & Pole Prep', 'Mon/Thu 01:00 PM'),
 ('PRG208', 'TRN-001', 'Endurance & Calisthenics', 'Tue/Fri 03:30 PM'),
-('PRG209', 'TRN-006', 'Yoga', 'mon/wed');
+('PRG209', 'TRN-006', 'Yoga', 'mon/wed'),
+('PRG210', 'TRN-011', 'K-Pop Choreography Cardio', 'Sat/Monday 2:00 PM');
 
 -- --------------------------------------------------------
 
@@ -552,7 +594,8 @@ INSERT INTO `progress` (`RecordID`, `MemberID`, `Date`, `Height`, `Weight`) VALU
 ('REC907', 'MEM110', '2026-10-08', 170.00, 52.00),
 ('REC908', 'MEM110', '2026-11-08', 170.00, 52.40),
 ('REC909', 'MEM111', '2026-10-18', 160.00, 49.50),
-('REC910', 'MEM111', '2026-11-12', 159.99, 40.00);
+('REC910', 'MEM111', '2026-11-12', 159.99, 40.00),
+('REC911', 'MEM108', '2026-11-29', 170.00, 50.00);
 
 -- --------------------------------------------------------
 
@@ -594,7 +637,9 @@ INSERT INTO `subscription` (`SubscriptionID`, `MemberID`, `PlanID`, `StartDate`,
 ('SUB1017', 'MEM117', 'PLN01', '2026-11-26', '2026-12-26', 'Active'),
 ('SUB1018', 'MEM118', 'PLN04', '2026-11-27', '2026-12-04', 'Active'),
 ('SUB1019', 'MEM119', 'PLN05', '2026-11-27', '2026-11-28', 'Expired'),
-('SUB1020', 'MEM120', 'PLN05', '2026-11-27', '2026-11-28', 'Expired');
+('SUB1020', 'MEM120', 'PLN05', '2026-11-27', '2026-11-28', 'Inactive'),
+('SUB1021', 'MEM121', 'PLN05', '2026-11-29', '2026-11-30', 'Active'),
+('SUB1022', 'MEM120', 'PLN05', '2026-11-29', '2026-11-30', 'Active');
 
 -- --------------------------------------------------------
 
@@ -639,9 +684,12 @@ CREATE TABLE `trainer` (
 INSERT INTO `trainer` (`StaffID`, `Certification`) VALUES
 ('TRN-001', 'NASM Certified Personal Trainer'),
 ('TRN-002', 'ACE Master Fitness Specialist'),
+('TRN-003', 'Olympic Weightlifting & Strength'),
+('TRN-004', 'Cross-Training & Athletic Conditioning'),
 ('TRN-005', 'CSCS (Certified Strength & Conditioning Specialist'),
 ('TRN-006', 'PMA-CPT Certified Pilates Master'),
 ('TRN-007', 'IFBB Pro Coach & NSCA-CPT'),
+('TRN-008', 'Cardio Kickboxing & Stamina'),
 ('TRN-009', 'Yoga Certificate'),
 ('TRN-010', 'Waterpool Master'),
 ('TRN-011', 'Invinsible');
@@ -788,13 +836,13 @@ ALTER TABLE `trainer`
 -- AUTO_INCREMENT for table `login_history`
 --
 ALTER TABLE `login_history`
-  MODIFY `LoginID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
+  MODIFY `LoginID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=77;
 
 --
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
-  MODIFY `PaymentID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5023;
+  MODIFY `PaymentID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5025;
 
 -- --------------------------------------------------------
 
