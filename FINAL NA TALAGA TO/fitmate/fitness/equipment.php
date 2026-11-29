@@ -150,14 +150,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_m
     $staffId      = trim($_POST['StaffID'] ?? '');
     $issueDesc    = trim($_POST['IssueDescription'] ?? '');
     $dateReported = trim($_POST['DateReported'] ?? date('Y-m-d'));
-    $dateRepaired = trim($_POST['DateRepaired'] ?? '');
     $repairStatus = trim($_POST['RepairStatus'] ?? 'Pending');
 
-    if ($repairStatus === 'Repaired' && $dateRepaired === '') {
-        $dateRepaired = date('Y-m-d');
-    } elseif ($repairStatus !== 'Repaired') {
-        $dateRepaired = '';
-    }
+    // New maintenance reports are not yet repaired unless explicitly set to Repaired
+    $dateRepaired = ($repairStatus === 'Repaired') ? date('Y-m-d') : null;
 
     if ($equipmentId === '' || $staffId === '' || $issueDesc === '' || $dateReported === '') {
         $activeTab = 'active';
@@ -177,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_m
                 $staffId,
                 $issueDesc,
                 $dateReported,
-                $dateRepaired !== '' ? $dateRepaired : null,
+                $dateRepaired,
                 $repairStatus
             ]);
 
@@ -426,6 +422,12 @@ include __DIR__ . '/../includes/header.php';
         display: grid;
         grid-template-columns: 1.4fr 1.2fr 1fr 1.2fr auto;
         gap: 12px;
+        align-items: end;
+    }
+    .inline-grid-report {
+        display: grid;
+        grid-template-columns: 1.25fr 1.1fr 1.7fr 0.95fr 0.95fr auto;
+        gap: 10px;
         align-items: end;
     }
     .inline-grid-6 {
@@ -801,7 +803,7 @@ include __DIR__ . '/../includes/header.php';
     <?php if ($canManage): ?>
     <!-- REPORT / EDIT MAINTENANCE DRAWER (ADMIN & MANAGER) -->
     <div id="logFormDrawer" class="drawer-card" style="display: <?= $editLog ? 'block' : 'none' ?>;">
-        <form method="POST" action="equipment.php?tab=active" class="inline-grid-6">
+        <form method="POST" action="equipment.php?tab=active" class="<?= $editLog ? 'inline-grid-6' : 'inline-grid-report' ?>">
             <input type="hidden" name="action" value="<?= $editLog ? 'update_maintenance_log' : 'add_maintenance_log' ?>">
             <?php if ($editLog): ?>
                 <input type="hidden" name="LogID" value="<?= htmlspecialchars($editLog['LogID']) ?>">
@@ -845,7 +847,7 @@ include __DIR__ . '/../includes/header.php';
                 <label>Repair Status</label>
                 <select name="RepairStatus" id="repairStatusSelect" onchange="toggleDateRepaired()" required>
                     <?php
-                        $rStatuses = ['Pending', 'In Progress', 'Repaired'];
+                        $rStatuses = $editLog ? ['Pending', 'In Progress', 'Repaired'] : ['Pending', 'In Progress'];
                         $currRStatus = $editLog['RepairStatus'] ?? 'Pending';
                         foreach ($rStatuses as $rs):
                     ?>
@@ -854,10 +856,12 @@ include __DIR__ . '/../includes/header.php';
                 </select>
             </div>
 
+            <?php if ($editLog): ?>
             <div class="form-group">
                 <label>Date Repaired</label>
                 <input type="date" name="DateRepaired" id="dateRepairedInput" value="<?= htmlspecialchars($editLog['DateRepaired'] ?? '') ?>">
             </div>
+            <?php endif; ?>
 
             <div class="action-group">
                 <button type="submit" class="btn btn-primary"><?= $editLog ? 'Update' : 'Save Log' ?></button>
@@ -1101,11 +1105,13 @@ function filterLogTable() {
 }
 
 function toggleDateRepaired() {
-    const status = document.getElementById('repairStatusSelect').value;
+    const statusSelect = document.getElementById('repairStatusSelect');
     const dateInput = document.getElementById('dateRepairedInput');
-    if (status === 'Repaired' && !dateInput.value) {
+    if (!statusSelect || !dateInput) return;
+
+    if (statusSelect.value === 'Repaired' && !dateInput.value) {
         dateInput.value = new Date().toISOString().split('T')[0];
-    } else if (status !== 'Repaired') {
+    } else if (statusSelect.value !== 'Repaired') {
         dateInput.value = '';
     }
 }
