@@ -28,7 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
 
     $memberId      = trim($_POST['MemberID'] ?? '');
     $planId        = trim($_POST['PlanID'] ?? '');
+    $startDate     = trim($_POST['StartDate'] ?? date('Y-m-d'));
     $paymentMethod = trim($_POST['PaymentMethod'] ?? 'Cash');
+    $customRef     = trim($_POST['ReferenceNumber'] ?? '');
+
+    if ($startDate === '') {
+        $startDate = date('Y-m-d');
+    }
 
     // Verify logged-in StaffID exists in gym_staff (e.g., AD-001, MGR-001)
     $sessionStaffId = trim((string)($_SESSION['staff_id'] ?? ''));
@@ -63,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
             throw new Exception("Selected membership plan does not exist.");
         }
 
-        // Generate next SubscriptionID (e.g., SUB1016)
+        // Generate next SubscriptionID (e.g., SUB1023)
         $maxSub = $pdo->query("
             SELECT MAX(CAST(SUBSTRING(SubscriptionID, 4) AS UNSIGNED))
             FROM subscription
@@ -71,8 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
         ")->fetchColumn();
         $newSubId = 'SUB' . (((int)$maxSub ?: 1000) + 1);
 
-        $startDate = date('Y-m-d');
-        $endDate   = date('Y-m-d', strtotime('+' . (int)$plan['DurationDays'] . ' days'));
+        $endDate = date('Y-m-d', strtotime($startDate . ' +' . (int)$plan['DurationDays'] . ' days'));
 
         // Insert new subscription record first (Status starts Inactive, then sp_ProcessMemberPayment sets it to Active)
         $stmtSub = $pdo->prepare("
@@ -81,8 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'renew
         ");
         $stmtSub->execute([$newSubId, $memberId, $planId, $startDate, $endDate]);
 
-        // Generate unique ReferenceNumber
-        $refNum = 'REF-' . date('YmdHis') . '-' . rand(100, 999);
+        // Use typed ReferenceNumber or auto-generate if left blank
+        $refNum = ($customRef !== '') ? $customRef : ('REF-' . date('YmdHis') . '-' . rand(100, 999));
 
         // Call stored procedure sp_ProcessMemberPayment(p_MemberID, p_StaffID, p_SubscriptionID, p_Amount, p_PaymentMethod, p_ReferenceNumber)
         $stmtCall = $pdo->prepare("CALL sp_ProcessMemberPayment(?, ?, ?, ?, ?, ?)");
@@ -257,7 +262,7 @@ include __DIR__ . '/../includes/header.php';
         background: rgba(37, 99, 235, 0.08);
     }
 
-    /* Renewal Modal */
+    /* Renewal Modal (Original Layout Restored) */
     .renew-modal-backdrop {
         display: none;
         position: fixed;
@@ -273,13 +278,67 @@ include __DIR__ . '/../includes/header.php';
     }
     .renew-box {
         background: #0c1324;
-        border: 1px solid #2563eb;
-        border-radius: 10px;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
         width: 100%;
-        max-width: 420px;
-        padding: 22px;
+        max-width: 440px;
+        padding: 24px;
         color: #f1f5f9;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+    .renew-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+    .renew-header h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .renew-close {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 18px;
+        cursor: pointer;
+        line-height: 1;
+        padding: 2px 6px;
+    }
+    .renew-close:hover {
+        color: #ffffff;
+    }
+    .renew-summary-box {
+        background: #060913;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-top: 14px;
+        font-size: 13px;
+    }
+    .renew-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        color: #94a3b8;
+    }
+    .renew-summary-row span:last-child {
+        color: #f1f5f9;
+        font-weight: 500;
+    }
+    .renew-summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #1e293b;
+        font-weight: 700;
+        font-size: 14px;
+        color: #60a5fa;
     }
 </style>
 
@@ -363,10 +422,11 @@ include __DIR__ . '/../includes/header.php';
                                     onclick='openRenewModal(<?= json_encode([
                                         "memberId"   => $sub["MemberID"],
                                         "memberName" => $sub["MemberName"],
+                                        "subId"      => $sub["SubscriptionID"] ?? "",
                                         "planId"     => $sub["PlanID"] ?? ""
                                     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'
                                 >
-                                    Renew
+                                    Renew Plan
                                 </button>
                             <?php else: ?>
                                 <span style="color:#64748b;">-</span>
@@ -385,28 +445,41 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($canManage): ?>
-<!-- RENEW SUBSCRIPTION MODAL -->
+<!-- RENEW SUBSCRIPTION & PAY MODAL -->
 <div id="renewModal" class="renew-modal-backdrop" onclick="if(event.target === this) closeRenewModal();">
     <div class="renew-box">
-        <h3 style="margin-bottom: 12px; color:#60a5fa;">Renew Member Subscription</h3>
+        <div class="renew-header">
+            <h3>Renew Subscription &amp; Pay</h3>
+            <button type="button" class="renew-close" onclick="closeRenewModal()">&times;</button>
+        </div>
+
         <form method="POST" action="subscriptions.php">
             <input type="hidden" name="action" value="renew_subscription">
             <input type="hidden" name="MemberID" id="renew_member_id">
 
             <div class="form-group">
                 <label>Member</label>
-                <input type="text" id="renew_member_name" readonly style="opacity:0.8; cursor:not-allowed;">
+                <input type="text" id="renew_member_name" readonly style="opacity:0.85; cursor:not-allowed;">
             </div>
 
             <div class="form-group">
                 <label>Select Membership Plan</label>
-                <select name="PlanID" id="renew_plan_id" required>
+                <select name="PlanID" id="renew_plan_id" onchange="updateRenewSummary()" required>
                     <?php foreach ($plans as $p): ?>
-                        <option value="<?= htmlspecialchars($p['PlanID']) ?>">
-                            <?= htmlspecialchars($p['PlanName']) ?> — ₱<?= number_format((float)$p['Price'], 2) ?> (<?= (int)$p['DurationDays'] ?> days)
+                        <option
+                            value="<?= htmlspecialchars($p['PlanID']) ?>"
+                            data-days="<?= (int)$p['DurationDays'] ?>"
+                            data-price="<?= (float)$p['Price'] ?>"
+                        >
+                            <?= htmlspecialchars($p['PlanName']) ?> — <?= (int)$p['DurationDays'] ?> Days (₱<?= number_format((float)$p['Price'], 2) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+
+            <div class="form-group">
+                <label>New Start Date</label>
+                <input type="date" name="StartDate" id="renew_start_date" value="<?= date('Y-m-d') ?>" onchange="updateRenewSummary()" required>
             </div>
 
             <div class="form-group">
@@ -420,9 +493,29 @@ include __DIR__ . '/../includes/header.php';
                 </select>
             </div>
 
-            <div style="display:flex; gap:10px; margin-top:14px;">
+            <div class="form-group">
+                <label>Reference Number <small style="color:#64748b; font-weight:400;">(auto-generated if left blank)</small></label>
+                <input type="text" name="ReferenceNumber" id="renew_ref_num" placeholder="e.g. GCASH-984312">
+            </div>
+
+            <div class="renew-summary-box">
+                <div class="renew-summary-row">
+                    <span>Duration:</span>
+                    <span id="summary_duration">1 Days</span>
+                </div>
+                <div class="renew-summary-row">
+                    <span>New End Date:</span>
+                    <span id="summary_end_date"><?= date('Y-m-d', strtotime('+1 day')) ?></span>
+                </div>
+                <div class="renew-summary-total">
+                    <span>Total Amount Due:</span>
+                    <span id="summary_total">₱150.00</span>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px;">
                 <button type="button" class="btn btn-warning" style="flex:1;" onclick="closeRenewModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="flex:1;">Confirm Renewal</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">Confirm Renewal &amp; Pay</button>
             </div>
         </form>
     </div>
@@ -464,14 +557,42 @@ function filterSubscriptionTable() {
     }
 }
 
+function updateRenewSummary() {
+    const planSelect = document.getElementById('renew_plan_id');
+    const startInput = document.getElementById('renew_start_date');
+    if (!planSelect || !startInput) return;
+
+    const selectedOpt = planSelect.options[planSelect.selectedIndex];
+    const days  = parseInt(selectedOpt.getAttribute('data-days') || '1', 10);
+    const price = parseFloat(selectedOpt.getAttribute('data-price') || '0');
+
+    document.getElementById('summary_duration').textContent = days + ' Days';
+    document.getElementById('summary_total').textContent = '₱' + price.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    if (startInput.value) {
+        const parts = startInput.value.split('-');
+        const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        dt.setDate(dt.getDate() + days);
+        const yyyy = dt.getFullYear();
+        const mm   = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd   = String(dt.getDate()).padStart(2, '0');
+        document.getElementById('summary_end_date').textContent = `${yyyy}-${mm}-${dd}`;
+    }
+}
+
 function openRenewModal(data) {
     const modal = document.getElementById('renewModal');
     if (!modal) return;
     document.getElementById('renew_member_id').value = data.memberId;
-    document.getElementById('renew_member_name').value = data.memberName + ' (' + data.memberId + ')';
+    document.getElementById('renew_member_name').value = data.memberName + ' (' + (data.subId || data.memberId) + ')';
+    document.getElementById('renew_ref_num').value = '';
     if (data.planId) {
         document.getElementById('renew_plan_id').value = data.planId;
     }
+    updateRenewSummary();
     modal.classList.add('open');
 }
 
